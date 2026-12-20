@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tallinn Flights 2026</title>
+<meta name="description" content="Tallinn Airport passengers, routes, airlines and airBaltic fares in 2026.">
+<style>
+:root {
+  --font-anthropic-sans: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-anthropic-serif: Georgia, 'Times New Roman', serif;
+  --cds-font-size-title: 28px; --cds-font-size-heading: 17px; --cds-font-size-body: 14px; --cds-font-size-caption: 12px;
+  --cds-font-weight-medium: 500;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 14px; --cds-gap-lg: 20px; --cds-gap-xl: 28px;
+  --cds-pad-lg: 18px; --cds-radius: 8px;
+}
+body { margin: 0; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); }
+
+/* Forced dark look: these tokens override the viewer's theme inside the dashboard. */
+html {
+  color-scheme: dark;
+  --color-bg: #0e1217;
+  --color-panel: #161b22;
+  --color-border-line: #2a313b;
+  --color-fg: #e8ebef;
+  --color-fg-muted: #9aa4b2;
+  --color-ok: #4cc38a;
+  --color-warn: #e0b341;
+  --color-bad: #ff6b6b;
+  --cds-text-secondary: #b6bfcb;
+  --cds-chart-muted: #5b6676;
+  --cds-chart-grid: #2a313b;
+  --cds-chart-axis: #4a5361;
+  --cds-surface-popover: #1f2630;
+  --cds-border: #3a4350;
+  --cds-shadow-popover: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --tf-c1: #5aa9e6;
+  --tf-c2: #f2a65a;
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+.tf { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.tf h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-sm); text-wrap: balance; }
+.tf h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); text-wrap: balance; }
+.tf-lead { font-size: var(--cds-font-size-heading); line-height: 1.45; margin: 0; max-width: 62ch; }
+.tf-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; max-width: 70ch; line-height: 1.5; }
+.tf-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--cds-gap-md); }
+.tf-tile, .tf-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.tf-label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.tf-num { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: var(--cds-gap-xs) 0; overflow-wrap: anywhere; }
+.tf-delta { font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; color: var(--color-fg-muted); }
+.tf-delta.up { color: var(--color-ok); }
+.tf-delta.down { color: var(--color-bad); }
+.tf-knote { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: 2px; line-height: 1.4; }
+.tf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-md); }
+.tf-chart { position: relative; min-height: 220px; margin-top: var(--cds-gap-md); }
+.tf-chart svg { display: block; width: 100%; height: auto; }
+.tf-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.tf-chart .val { fill: var(--color-fg); font-variant-numeric: tabular-nums; }
+.tf-legend { display: flex; gap: var(--cds-gap-md); flex-wrap: wrap; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-sm); }
+.tf-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.tf-legend .a { background: var(--cds-chart-muted); }
+.tf-legend .b { background: var(--tf-c1); }
+.tf-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); color: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); padding: 6px 8px; border-radius: var(--cds-radius); white-space: nowrap; z-index: 2; }
+.tf-tablewrap { overflow-x: auto; margin-top: var(--cds-gap-md); }
+.tf table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-body); }
+.tf th, .tf td { text-align: left; padding: var(--cds-gap-sm) var(--cds-gap-md) var(--cds-gap-sm) 0; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.tf th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); }
+.tf-scroll { max-height: 440px; overflow-y: auto; }
+.tf-fail { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.tf-foot { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.6; }
+.tf-foot a { color: inherit; }
+</style>
+</head>
+<body>
+<div class="tf">
+  <header>
+    <h1 id="title">Tallinn Flights 2026</h1>
+    <p class="tf-lead" id="takeaway">Tallinn Airport handled <b data-draw="leadYtd" data-source="summary" data-field="value" data-where="id=pax_ytd">—</b> million passengers from January to November 2026 (<b data-draw="leadPct" data-source="summary" data-field="pct" data-where="id=pax_ytd">—</b> on the same months of 2025), including <b data-draw="leadNov" data-source="summary" data-field="value" data-where="id=pax_nov">—</b> in November.</p>
+  </header>
+
+  <section id="kpis" aria-label="Key figures">
+    <div class="tf-kpis">
+      <div class="tf-tile"><div class="tf-label">Passengers, Jan–Nov 2026 (millions)</div><div class="tf-num" data-draw="kpi" data-id="pax_ytd" data-source="summary" data-field="value" data-where="id=pax_ytd">—</div><div class="tf-delta" data-draw="kdelta" data-id="pax_ytd" data-source="summary" data-field="pct" data-where="id=pax_ytd">—</div><div class="tf-knote" data-draw="knote" data-id="pax_ytd" data-source="summary" data-field="note" data-where="id=pax_ytd"></div></div>
+      <div class="tf-tile"><div class="tf-label">Passengers, November 2026</div><div class="tf-num" data-draw="kpi" data-id="pax_nov" data-source="summary" data-field="value" data-where="id=pax_nov">—</div><div class="tf-delta" data-draw="kdelta" data-id="pax_nov" data-source="summary" data-field="pct" data-where="id=pax_nov">—</div><div class="tf-knote" data-draw="knote" data-id="pax_nov" data-source="summary" data-field="note" data-where="id=pax_nov"></div></div>
+      <div class="tf-tile"><div class="tf-label">Busiest month: August 2026 (nearly)</div><div class="tf-num" data-draw="kpi" data-id="pax_aug" data-source="summary" data-field="value" data-where="id=pax_aug">—</div><div class="tf-delta" data-draw="kdelta" data-id="pax_aug" data-source="summary" data-field="pct" data-where="id=pax_aug">—</div><div class="tf-knote" data-draw="knote" data-id="pax_aug" data-source="summary" data-field="note" data-where="id=pax_aug"></div></div>
+      <div class="tf-tile"><div class="tf-label">Landings and take-offs, November 2026</div><div class="tf-num" data-draw="kpi" data-id="flights_nov" data-source="summary" data-field="value" data-where="id=flights_nov">—</div><div class="tf-delta" data-draw="kdelta" data-id="flights_nov" data-source="summary" data-field="pct" data-where="id=flights_nov">—</div><div class="tf-knote" data-draw="knote" data-id="flights_nov" data-source="summary" data-field="note" data-where="id=flights_nov"></div></div>
+      <div class="tf-tile"><div class="tf-label">Scheduled destinations, November 2026</div><div class="tf-num" data-draw="kpi" data-id="dest_nov" data-source="summary" data-field="value" data-where="id=dest_nov">—</div><div class="tf-delta" data-draw="kdelta" data-id="dest_nov" data-source="summary" data-field="pct" data-where="id=dest_nov">—</div><div class="tf-knote" data-draw="knote" data-id="dest_nov" data-source="summary" data-field="note" data-where="id=dest_nov"></div></div>
+      <div class="tf-tile"><div class="tf-label">Regional airports, November 2026</div><div class="tf-num" data-draw="kpi" data-id="reg_nov" data-source="summary" data-field="value" data-where="id=reg_nov">—</div><div class="tf-delta" data-draw="kdelta" data-id="reg_nov" data-source="summary" data-field="pct" data-where="id=reg_nov">—</div><div class="tf-knote" data-draw="knote" data-id="reg_nov" data-source="summary" data-field="note" data-where="id=reg_nov"></div></div>
+    </div>
+    <p class="tf-note" style="margin-top: var(--cds-gap-sm)">Changes are against the same period of 2025. A dash means the source gives no change figure.</p>
+  </section>
+
+  <section class="tf-card" id="monthly" data-embeddable>
+    <h2>Passengers per month, April to November 2026</h2>
+    <p class="tf-note">Passengers at Tallinn Airport, with the change on the same month of 2025 above each bar. June has no change figure in the source, and no July total was reported in the articles used. January to March are not included.</p>
+    <div class="tf-chart" data-draw="monthlyChart" data-source="monthly" role="img" aria-label="Bar chart of monthly passengers at Tallinn Airport from April to November 2026">—</div>
+  </section>
+
+  <div class="tf-grid">
+    <section class="tf-card" id="airlines" data-embeddable>
+      <h2>Share of passengers by airline</h2>
+      <p class="tf-note">airBaltic and Wizz Air, the two largest airlines. May's airBaltic share is given as "about one in four".</p>
+      <div class="tf-chart" data-draw="airlineChart" data-source="airlines monthly" role="img" aria-label="Line chart of airBaltic and Wizz Air share of Tallinn Airport passengers by month in 2026">—</div>
+    </section>
+
+    <section class="tf-card" id="routes" data-embeddable>
+      <h2>Busiest scheduled routes</h2>
+      <p class="tf-note">The five routes with the most passengers each month, in order. The source gives no passenger counts per route except Helsinki in November (over 30,000).</p>
+      <div class="tf-tablewrap">
+        <table data-source="toproutes" data-row-key="month">
+          <thead><tr><th data-field="month">Month</th><th data-field="first">1st</th><th data-field="second">2nd</th><th data-field="third">3rd</th><th data-field="fourth">4th</th><th data-field="fifth">5th</th></tr></thead>
+          <tbody data-draw="routeRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="tf-card" id="regional" data-embeddable>
+    <h2>Regional airports, November 2026</h2>
+    <p class="tf-note">Passengers in the month with the change on November 2025. Tartu had its best month ever. The source gives no change for Pärnu.</p>
+    <div class="tf-chart" data-draw="regionalChart" data-source="regional" role="img" aria-label="Bar chart of November 2026 passengers at Tartu, Kuressaare, Kärdla, Ruhnu and Pärnu airports">—</div>
+  </section>
+
+  <section class="tf-card" id="fares" data-embeddable>
+    <h2>Ticket prices from Tallinn</h2>
+    <p class="tf-note">Lowest airBaltic fares in euros, economy class, for 2027 travel dates. This is a one-day snapshot from airBaltic's website, so a fare may have sold out. Other airlines' prices are not included.</p>
+    <p class="tf-lead" style="margin-top: var(--cds-gap-md)">Cheapest one-way fare: €<b data-draw="cheapPrice" data-source="cheapest" data-field="one_way" data-row="0">—</b> to <b data-draw="cheapDest" data-source="cheapest" data-field="destination" data-row="0">—</b>.</p>
+    <p class="tf-note" style="margin-top: var(--cds-gap-sm)"><a href="https://www.airbaltic.com/en-ee/flight-deals/flights-from-tallinn" target="_blank" rel="noopener noreferrer" style="color: inherit">Book these fares on airBaltic</a>. You choose dates and pay on airBaltic's site, not here.</p>
+    <div class="tf-legend"><span><i class="b"></i>One way</span><span><i class="a"></i>Round trip</span></div>
+    <div class="tf-chart" data-draw="faresChart" data-source="fares" role="img" aria-label="Bar chart of the lowest one-way and round-trip airBaltic fares from Tallinn by destination">—</div>
+  </section>
+
+  <section class="tf-card" id="destinations">
+    <h2>Destinations and airlines</h2>
+    <p class="tf-note">The winter 2026/27 destination list from the airport, plus routes and fares named by airlines. It is not a full timetable, and where the sources name no airline the row says so. Booking links open the airline's own website, where you search and pay.</p>
+    <div class="tf-tablewrap tf-scroll">
+      <table data-source="destinations" data-row-key="destination,airline">
+        <thead><tr><th data-field="destination">Destination</th><th data-field="airline">Airline</th><th data-field="basis">Basis</th><th data-field="book_url">Book</th></tr></thead>
+        <tbody data-draw="destRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tf-card" id="network">
+    <h2>Network in 2026</h2>
+    <div class="tf-tablewrap">
+      <table data-source="network" data-row-key="fact">
+        <thead><tr><th data-field="fact">What</th><th data-field="value">Detail</th></tr></thead>
+        <tbody data-draw="networkRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="tf-foot">
+    Data snapshot: 20 December 2026. Sources: ERR reports on Tallinn Airport's monthly statistics for
+    <a href="https://www.err.ee/1610217304/tallinna-lennujaama-reisijate-hulk-on-aastaga-kasvanud-kumnendiku-vorra" target="_blank" rel="noopener">November</a>,
+    <a href="https://www.err.ee/1610185513/tallinna-lennujaam-pustitas-oktoobris-uue-reisijarekordi" target="_blank" rel="noopener">October</a>,
+    <a href="https://www.err.ee/1610158681/tallinna-lennujaamas-taas-reisijate-rekord-ent-talvel-reisimine-vaheneb" target="_blank" rel="noopener">September</a>,
+    <a href="https://www.err.ee/1610130250/tallinna-lennujaam-pustitas-augustis-uue-reisijarekordi" target="_blank" rel="noopener">August</a>,
+    <a href="https://www.err.ee/1610078185/tallinna-lennujaam-tegi-taas-rekordi-eesti-inimene-reisib-aga-tanavu-vahem" target="_blank" rel="noopener">June</a>,
+    <a href="https://www.err.ee/1610044885/tallinna-lennujaam-pustitas-mais-koigi-aegade-reisijarekordi" target="_blank" rel="noopener">May</a> and
+    <a href="https://www.err.ee/1610015365/tallinna-lennujaama-suurima-reisijamahuga-sihtkohaks-tousis-varssavi" target="_blank" rel="noopener">April</a>;
+    <a href="https://www.airbaltic.com/en-ee/flight-deals/flights-from-tallinn" target="_blank" rel="noopener">airBaltic fares from Tallinn</a>; the 2025 total is from the <a href="https://airport.ee/wp-content/uploads/2026/02/Q4_2025_ENG.pdf" target="_blank" rel="noopener">Tallinn Airport Q4 2025 report</a>. Figures the source gives as "nearly" are rounded. Flights are landings and take-offs.
+  </footer>
+</div>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+
+(function () {
+  const CSV = {"summary": "id,label,value,pct,note\npax_ytd,\"Passengers, Jan–Nov 2026 (millions)\",3.54,10.6,\"More than all of 2025 (3,488,973)\"\npax_nov,\"Passengers, November 2026\",269330,3.3,\"Scheduled flights carried 93%\"\nflights_nov,\"Landings and take-offs, November 2026\",3012,,\"About 100 a day\"\npax_aug,\"Busiest month: August 2026 (nearly)\",390000,16,\"An all-time record for the airport\"\ndest_nov,\"Scheduled destinations, November 2026\",34,,\"Plus charters to Hurghada and Sharm el Sheikh\"\nreg_nov,\"Regional airports, November 2026\",9310,,\"About a quarter more than a year earlier\"\n", "monthly": "month,passengers,yoy_pct,flights\nApr,313000,12,3634\nMay,354000,13,4023\nJun,373000,,\nJul,,,\nAug,390000,16,4047\nSep,356000,13,4031\nOct,375000,7.5,3955\nNov,269330,3.3,3012\n", "airlines": "month,airline,share_pct\nApr,airBaltic,28\nApr,Wizz Air,14\nMay,airBaltic,25\nMay,Wizz Air,17\nAug,airBaltic,29\nAug,Wizz Air,18\nSep,airBaltic,27\nSep,Wizz Air,16\nOct,airBaltic,23\nOct,Wizz Air,15\nNov,airBaltic,20\nNov,Wizz Air,15\n", "toproutes": "month,first,second,third,fourth,fifth\nAug 2026,Warsaw,Helsinki,Riga,Frankfurt,Stockholm\nSep 2026,Warsaw,Helsinki,Riga,Stockholm,Frankfurt\nOct 2026,Warsaw,Helsinki,Frankfurt,Stockholm,Riga\nNov 2026,Helsinki,Warsaw,Frankfurt,Riga,Copenhagen\n", "regional": "airport,passengers,yoy_pct\nTartu,5144,32\nKuressaare,2810,11\nKärdla,922,22\nRuhnu,258,58\nPärnu,176,\n", "network": "fact,value\nScheduled destinations (Nov 2026),34\nScheduled and charter destinations (Oct 2026),55\nAirlines flying (Oct 2026),24\nDirect destinations planned for winter 2026/27,39\nWinter 2026/27 flight volume vs last winter,\"About 9% lower, from airline network cuts and higher fuel prices\"\nCharter destinations (Nov 2026),\"Hurghada, Sharm el Sheikh\"\nNew routes in 2026,\"Wizz Air to Warsaw, Rome, Gdańsk and Tirana; airBaltic to Vienna and Athens; Eurowings to Düsseldorf\"\n", "destinations": "destination,airline,basis,book_url\nRiga,airBaltic,Fares on sale for 2027,https://www.airbaltic.com/en-ee/flight-deals/flights-from-tallinn\nVilnius,airBaltic,Fares on sale for 2027,https://www.airbaltic.com/en-ee/flight-deals/flights-from-tallinn\nStockholm,airBaltic,Fares on sale for 2027,https://www.airbaltic.com/en-ee/flight-deals/flights-from-tallinn\nOslo,airBaltic,Fares on sale for 2027,https://www.airbaltic.com/en-ee/flight-deals/flights-from-tallinn\nBerlin,airBaltic,Fares on sale for 2027,https://www.airbaltic.com/en-ee/flight-deals/flights-from-tallinn\nAmsterdam,airBaltic,Fares on sale for 2027,https://www.airbaltic.com/en-ee/flight-deals/flights-from-tallinn\nVienna,airBaltic,Fares on sale for 2027,https://www.airbaltic.com/en-ee/flight-deals/flights-from-tallinn\nPrague,airBaltic,Fares on sale for 2027,https://www.airbaltic.com/en-ee/flight-deals/flights-from-tallinn\nParis,airBaltic,Fares on sale for 2027,https://www.airbaltic.com/en-ee/flight-deals/flights-from-tallinn\nGeneva,airBaltic,Fares on sale for 2027,https://www.airbaltic.com/en-ee/flight-deals/flights-from-tallinn\nSalzburg,airBaltic,Fares on sale for 2027,https://www.airbaltic.com/en-ee/flight-deals/flights-from-tallinn\nLondon Gatwick,airBaltic,Fares on sale for 2027,https://www.airbaltic.com/en-ee/flight-deals/flights-from-tallinn\nBillund,airBaltic,Fares on sale for 2027,https://www.airbaltic.com/en-ee/flight-deals/flights-from-tallinn\nCopenhagen,airBaltic,Fares on sale for 2027,https://www.airbaltic.com/en-ee/flight-deals/flights-from-tallinn\nPalanga,airBaltic,Fares on sale for 2027,https://www.airbaltic.com/en-ee/flight-deals/flights-from-tallinn\nMunich,airBaltic,Fares on sale for 2027,https://www.airbaltic.com/en-ee/flight-deals/flights-from-tallinn\nAthens,airBaltic,2026 summer route,https://www.airbaltic.com/en-ee/flight-deals/flights-from-tallinn\nHeraklion,airBaltic,2026 summer route,https://www.airbaltic.com/en-ee/flight-deals/flights-from-tallinn\nMalta,airBaltic,2026 summer route,https://www.airbaltic.com/en-ee/flight-deals/flights-from-tallinn\nTirana,airBaltic,2026 summer route,https://www.airbaltic.com/en-ee/flight-deals/flights-from-tallinn\nBudapest,Wizz Air,2026 route,https://www.wizzair.com/en-gb\nGdańsk,Wizz Air,2026 route,https://www.wizzair.com/en-gb\nKraków,Wizz Air,2026 route,https://www.wizzair.com/en-gb\nLondon,Wizz Air,2026 route,https://www.wizzair.com/en-gb\nRome,Wizz Air,2026 route,https://www.wizzair.com/en-gb\nWarsaw,Wizz Air,2026 route,https://www.wizzair.com/en-gb\nVenice,Wizz Air,2026 route,https://www.wizzair.com/en-gb\nVilnius,Wizz Air,2026 route,https://www.wizzair.com/en-gb\nTirana,Wizz Air,2026 route,https://www.wizzair.com/en-gb\nManchester,Jet2.com,Winter 2026/27,https://www.jet2.com\nEdinburgh,Jet2.com,Winter 2026/27,https://www.jet2.com\nBirmingham,Jet2.com,Winter 2026/27,https://www.jet2.com\nLeeds Bradford,Jet2.com,Winter 2026/27,https://www.jet2.com\nLondon Gatwick,Jet2.com,Winter 2026/27,https://www.jet2.com\nDüsseldorf,Eurowings,2026 route,https://www.eurowings.com/en.html\nPrague,Eurowings,2026 route,https://www.eurowings.com/en.html\nFrankfurt,Not named in source,On the winter 2026/27 list,\nHelsinki,Not named in source,On the winter 2026/27 list,\nBarcelona,Not named in source,On the winter 2026/27 list,\nBrussels,Not named in source,On the winter 2026/27 list,\nDublin,Not named in source,On the winter 2026/27 list,\nIstanbul,Not named in source,On the winter 2026/27 list,\nMalaga,Not named in source,On the winter 2026/27 list,\nMilan,Not named in source,On the winter 2026/27 list,\nTenerife,Not named in source,On the winter 2026/27 list,\nAntalya,Not named in source,On the winter 2026/27 list,\nFunchal,Not named in source,On the winter 2026/27 list,\nZürich,Not named in source,On the winter 2026/27 list,\nKuressaare,Not named in source,On the winter 2026/27 list,\nKärdla,Not named in source,On the winter 2026/27 list,\nHurghada,Charter,Charter flights in Nov 2026,\nSharm el Sheikh,Charter,Charter flights in Nov 2026,\n", "fares": "destination,code,one_way,one_way_date,round_trip,round_trip_dates\nVilnius,VNO,35,04.03.2027,63,24.05.2027 - 01.06.2027\nRiga,RIX,50,01.02.2027,90,25.08.2027 - 29.08.2027\nStockholm,ARN,61,16.04.2027,115,04.02.2027 - 06.02.2027\nOslo,OSL,69,12.02.2027,145,26.01.2027 - 31.01.2027\nBerlin,BER,70,26.04.2027,134,25.08.2027 - 22.09.2027\nAmsterdam,AMS,76,12.04.2027,,\nVienna,VIE,77,03.12.2027,174,11.10.2027 - 15.10.2027\nPrague,PRG,77,30.03.2027,151,04.02.2027 - 15.02.2027\nParis,CDG,78,15.02.2027,180,24.05.2027 - 26.05.2027\nGeneva,GVA,79,20.03.2027,,\nSalzburg,SZG,79,20.03.2027,,\nLondon Gatwick,LGW,80,21.09.2027,,\nBillund,BLL,,,168,24.05.2027 - 28.05.2027\nCopenhagen,CPH,,,177,24.05.2027 - 28.05.2027\nPalanga,PLQ,,,178,24.05.2027 - 28.05.2027\nMunich,MUC,,,180,24.05.2027 - 09.06.2027\n"};
+  const parsed = {};
+  for (const k in CSV) {
+    parsed[k] = d3.csvParse(CSV[k], (r) => { for (const c in r) if (r[c] === '') r[c] = null; return r; });
+  }
+  const registry = [];
+  const calcs = {};
+  window.dash = {
+    colors: [],
+    data(id) {
+      if (id in calcs) return { status: 'ok', data: calcs[id]() };
+      if (id in parsed) return { status: 'ok', data: parsed[id], columns: parsed[id].columns };
+      return { status: 'missing', data: [] };
+    },
+    calc(id, spec) { calcs[id] = () => spec.fn(...spec.inputs.map((i) => window.dash.data(i).data)); },
+    draw(name, fn) { registry.push([name, fn]); },
+  };
+  window.__runAll = function () {
+    for (const [n, fn] of registry) {
+      document.querySelectorAll('[data-draw="' + n + '"]').forEach((el) => {
+        try { fn(el); } catch (e) { console.error(n, e); }
+      });
+    }
+  };
+})();
+
+
+const fmt = d3.format(',');
+const fmtPct = (v) => d3.format('+.1f')(v) + '%';
+const hasVal = (v) => v != null && v !== '';
+const TF_COLORS = ['var(--tf-c1)', 'var(--tf-c2)'];
+
+dash.calc('cheapest', {
+  title: 'Cheapest one-way fare',
+  description: 'The destination with the lowest one-way fare in the fares file.',
+  inputs: ['fares'],
+  fn: (fares) => fares
+    .filter((r) => r.one_way != null && r.one_way !== '')
+    .map((r) => ({ destination: r.destination, one_way: Number(r.one_way) }))
+    .sort((a, b) => a.one_way - b.one_way)
+    .slice(0, 1),
+});
+
+function rowsOf(id) {
+  const g = dash.data(id);
+  return g.status === 'ok' ? g.data : null;
+}
+function failNote(el, id) {
+  const g = dash.data(id);
+  if (g.status === 'loading') { el.textContent = '—'; return; }
+  if (g.status === 'error' || g.status === 'missing') {
+    el.replaceChildren();
+    const p = document.createElement('div');
+    p.className = 'tf-fail';
+    p.textContent = 'This part could not be loaded.';
+    el.append(p);
+  } else { el.textContent = '—'; }
+}
+function tipFor(el) {
+  const tip = document.createElement('div');
+  tip.className = 'tf-tip';
+  tip.hidden = true;
+  el.append(tip);
+  return {
+    show(ev, text) {
+      const b = el.getBoundingClientRect();
+      tip.textContent = text;
+      tip.hidden = false;
+      const w = tip.offsetWidth;
+      let x = ev.clientX - b.left + 12;
+      if (x + w > b.width) x = Math.max(0, ev.clientX - b.left - w - 12);
+      tip.style.left = x + 'px';
+      tip.style.top = Math.max(0, ev.clientY - b.top - 34) + 'px';
+    },
+    hide() { tip.hidden = true; },
+  };
+}
+function textWidth(svg, labels) {
+  const tmp = svg.append('text').attr('opacity', 0);
+  let w = 0;
+  labels.forEach((l) => { tmp.text(l); w = Math.max(w, tmp.node().getComputedTextLength()); });
+  tmp.remove();
+  return Math.ceil(w);
+}
+function summaryRow(el) {
+  const rows = rowsOf('summary');
+  return rows ? rows.find((r) => r.id === el.dataset.id) : null;
+}
+
+// Lead sentence
+function leadFill(name, source, pick, fmtFn) {
+  dash.draw(name, (el) => {
+    const rows = rowsOf(source);
+    if (!rows) { el.textContent = '—'; return; }
+    const r = pick(rows);
+    el.textContent = r ? fmtFn(r) : '—';
+  });
+}
+const sumById = (id) => (rows) => rows.find((r) => r.id === id);
+leadFill('leadYtd', 'summary', sumById('pax_ytd'), (r) => fmt(+r.value));
+leadFill('leadPct', 'summary', sumById('pax_ytd'), (r) => fmtPct(+r.pct));
+leadFill('leadNov', 'summary', sumById('pax_nov'), (r) => fmt(+r.value));
+
+// KPI tiles
+dash.draw('kpi', (el) => {
+  const r = summaryRow(el);
+  el.textContent = r ? fmt(+r.value) : '—';
+});
+dash.draw('kdelta', (el) => {
+  const r = summaryRow(el);
+  el.classList.remove('up', 'down');
+  if (!r || !hasVal(r.pct)) { el.textContent = '—'; return; }
+  el.textContent = fmtPct(+r.pct);
+  el.classList.toggle('up', +r.pct > 0);
+  el.classList.toggle('down', +r.pct < 0);
+});
+dash.draw('knote', (el) => {
+  const r = summaryRow(el);
+  el.textContent = r && hasVal(r.note) ? r.note : '';
+});
+
+// Monthly passengers
+dash.draw('monthlyChart', (el) => {
+  const rows = rowsOf('monthly');
+  if (!rows) { failNote(el, 'monthly'); return; }
+  const data = rows.map((r) => ({
+    month: r.month,
+    v: hasVal(r.passengers) ? +r.passengers : null,
+    yoy: hasVal(r.yoy_pct) ? +r.yoy_pct : null,
+    flights: hasVal(r.flights) ? +r.flights : null,
+  }));
+  el.replaceChildren();
+  const W = el.clientWidth || 600;
+  const H = Math.max(240, Math.min(320, W * 0.45));
+  const m = { t: 42, r: 8, b: 26, l: 8 };
+  const x = d3.scaleBand().domain(data.map((d) => d.month)).range([m.l, W - m.r]).padding(0.22);
+  const y = d3.scaleLinear().domain([0, d3.max(data, (d) => d.v || 0) * 1.05]).range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('width', W).attr('height', H);
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', H - m.b).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)');
+  const tip = tipFor(el);
+  const withV = data.filter((d) => d.v != null);
+  svg.selectAll('rect').data(withV).join('rect')
+    .attr('x', (d) => x(d.month)).attr('y', (d) => y(d.v)).attr('width', x.bandwidth()).attr('height', (d) => H - m.b - y(d.v)).attr('rx', 2)
+    .style('fill', TF_COLORS[0])
+    .on('mousemove', (ev, d) => tip.show(ev, `${d.month} 2026: ${fmt(d.v)} passengers` + (d.flights != null ? `, ${fmt(d.flights)} flights` : '')))
+    .on('mouseleave', () => tip.hide());
+  svg.selectAll('text.val').data(withV).join('text').attr('class', 'val')
+    .attr('x', (d) => x(d.month) + x.bandwidth() / 2).attr('y', (d) => y(d.v) - (d.yoy != null ? 20 : 6)).attr('text-anchor', 'middle')
+    .text((d) => d3.format('.0f')(d.v / 1000) + 'k');
+  svg.selectAll('text.yoy').data(withV.filter((d) => d.yoy != null)).join('text').attr('class', 'yoy')
+    .attr('x', (d) => x(d.month) + x.bandwidth() / 2).attr('y', (d) => y(d.v) - 6).attr('text-anchor', 'middle')
+    .text((d) => fmtPct(d.yoy));
+  svg.selectAll('text.nodata').data(data.filter((d) => d.v == null)).join('text').attr('class', 'nodata')
+    .attr('x', (d) => x(d.month) + x.bandwidth() / 2).attr('y', H - m.b - 8).attr('text-anchor', 'middle').text('no total');
+  svg.selectAll('text.mo').data(data).join('text').attr('class', 'mo')
+    .attr('x', (d) => x(d.month) + x.bandwidth() / 2).attr('y', H - 8).attr('text-anchor', 'middle').text((d) => d.month);
+});
+
+// Airline share
+dash.draw('airlineChart', (el) => {
+  const rows = rowsOf('airlines');
+  const monthly = rowsOf('monthly');
+  if (!rows || !monthly) { failNote(el, rows ? 'monthly' : 'airlines'); return; }
+  const months = monthly.map((r) => r.month);
+  const names = Array.from(new Set(rows.map((r) => r.airline)));
+  const series = names.map((n) => ({
+    name: n,
+    pts: rows.filter((r) => r.airline === n).map((r) => ({ month: r.month, v: +r.share_pct })),
+  }));
+  el.replaceChildren();
+  const W = el.clientWidth || 360;
+  const H = Math.max(240, Math.min(300, W * 0.7));
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('width', W).attr('height', H);
+  const rightW = textWidth(svg, names) + 10;
+  const m = { t: 18, r: rightW, b: 26, l: 30 };
+  const x = d3.scalePoint().domain(months).range([m.l + 10, W - m.r - 6]);
+  const y = d3.scaleLinear().domain([0, 35]).range([H - m.b, m.t]);
+  [0, 10, 20, 30].forEach((t) => {
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--cds-chart-grid)');
+    svg.append('text').attr('x', m.l - 6).attr('y', y(t) + 4).attr('text-anchor', 'end').text(t + '%');
+  });
+  months.forEach((mo) => svg.append('text').attr('x', x(mo)).attr('y', H - 8).attr('text-anchor', 'middle').text(mo));
+  const tip = tipFor(el);
+  series.forEach((s, i) => {
+    const col = TF_COLORS[i % TF_COLORS.length];
+    svg.append('path').datum(s.pts).attr('fill', 'none').style('stroke', col).attr('stroke-width', 2)
+      .attr('d', d3.line().x((d) => x(d.month)).y((d) => y(d.v)));
+    svg.selectAll(null).data(s.pts).join('circle').attr('cx', (d) => x(d.month)).attr('cy', (d) => y(d.v)).attr('r', 4).style('fill', col)
+      .on('mousemove', (ev, d) => tip.show(ev, `${s.name}, ${d.month}: ${d.v}% of passengers`)).on('mouseleave', () => tip.hide());
+    svg.selectAll(null).data(s.pts).join('text').attr('class', 'val').attr('x', (d) => x(d.month)).attr('y', (d) => y(d.v) + (i === 0 ? -9 : 17)).attr('text-anchor', 'middle').text((d) => d.v + '%');
+    const last = s.pts[s.pts.length - 1];
+    svg.append('text').attr('x', x(last.month) + 10).attr('y', y(last.v) + 4).style('fill', col).style('font-weight', '500').text(s.name);
+  });
+});
+
+// Top routes table
+dash.draw('routeRows', (tbody) => {
+  const rows = rowsOf('toproutes');
+  tbody.replaceChildren();
+  if (!rows) return;
+  rows.forEach((r) => {
+    const tr = document.createElement('tr');
+    ['month', 'first', 'second', 'third', 'fourth', 'fifth'].forEach((k) => {
+      const td = document.createElement('td');
+      td.textContent = r[k];
+      tr.append(td);
+    });
+    tbody.append(tr);
+  });
+});
+
+// Regional airports
+dash.draw('regionalChart', (el) => {
+  const rows = rowsOf('regional');
+  if (!rows) { failNote(el, 'regional'); return; }
+  const data = rows.map((r) => ({ name: r.airport, v: +r.passengers, yoy: hasVal(r.yoy_pct) ? +r.yoy_pct : null })).sort((a, b) => b.v - a.v);
+  el.replaceChildren();
+  const W = el.clientWidth || 360;
+  const rowH = 40;
+  const H = data.length * rowH + 8;
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('width', W).attr('height', H);
+  const labelW = textWidth(svg, data.map((d) => d.name));
+  const valLabel = (d) => fmt(d.v) + (d.yoy != null ? ` (${fmtPct(d.yoy)})` : '');
+  const valW = textWidth(svg, data.map(valLabel)) + 12;
+  const x0 = labelW + 12;
+  const x = d3.scaleLinear().domain([0, d3.max(data, (d) => d.v)]).range([0, Math.max(30, W - x0 - valW)]);
+  const tip = tipFor(el);
+  const g = svg.selectAll('g').data(data).join('g').attr('transform', (d, i) => `translate(0,${i * rowH + 4})`);
+  g.append('text').attr('x', 0).attr('y', 23).text((d) => d.name);
+  g.append('rect').attr('x', x0).attr('y', 6).attr('height', 24).attr('rx', 2).attr('width', (d) => x(d.v)).style('fill', TF_COLORS[0])
+    .on('mousemove', (ev, d) => tip.show(ev, `${d.name}: ${fmt(d.v)} passengers` + (d.yoy != null ? `, ${fmtPct(d.yoy)} on Nov 2025` : '')))
+    .on('mouseleave', () => tip.hide());
+  g.append('text').attr('class', 'val').attr('x', (d) => x0 + x(d.v) + 6).attr('y', 23).text(valLabel);
+});
+
+// Fares
+leadFill('cheapPrice', 'cheapest', (rows) => rows[0], (r) => String(r.one_way));
+leadFill('cheapDest', 'cheapest', (rows) => rows[0], (r) => r.destination);
+
+dash.draw('faresChart', (el) => {
+  const rows = rowsOf('fares');
+  if (!rows) { failNote(el, 'fares'); return; }
+  const num = (v) => (v == null || v === '' ? null : Number(v));
+  const data = rows.map((r) => ({
+    name: r.destination, code: r.code,
+    ow: num(r.one_way), rt: num(r.round_trip),
+    owDate: r.one_way_date, rtDates: r.round_trip_dates,
+  }));
+  data.sort((p, q) => Math.min(p.ow ?? Infinity, p.rt ?? Infinity) - Math.min(q.ow ?? Infinity, q.rt ?? Infinity));
+  el.replaceChildren();
+  const W = el.clientWidth || 360;
+  const groupH = 44;
+  const H = data.length * groupH + 8;
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('width', W).attr('height', H);
+  const labelW = textWidth(svg, data.map((d) => d.name));
+  const valW = 44;
+  const x0 = labelW + 12;
+  const x = d3.scaleLinear().domain([0, d3.max(data, (d) => Math.max(d.ow ?? 0, d.rt ?? 0))]).range([0, Math.max(40, W - x0 - valW)]);
+  const tip = tipFor(el);
+  const g = svg.selectAll('g').data(data).join('g').attr('transform', (d, i) => `translate(0,${i * groupH + 4})`);
+  g.append('text').attr('x', 0).attr('y', 26).text((d) => d.name);
+  g.each(function (d) {
+    const s = d3.select(this);
+    if (d.ow != null) {
+      s.append('rect').attr('x', x0).attr('y', 4).attr('height', 16).attr('rx', 2).attr('width', x(d.ow)).style('fill', TF_COLORS[0])
+        .on('mousemove', (ev) => tip.show(ev, `${d.name} one way: €${d.ow}, departs ${d.owDate}`)).on('mouseleave', () => tip.hide());
+      s.append('text').attr('class', 'val').attr('x', x0 + x(d.ow) + 6).attr('y', 17).text('€' + d.ow);
+    }
+    if (d.rt != null) {
+      s.append('rect').attr('x', x0).attr('y', 22).attr('height', 16).attr('rx', 2).attr('width', x(d.rt)).style('fill', 'var(--cds-chart-muted)')
+        .on('mousemove', (ev) => tip.show(ev, `${d.name} round trip: €${d.rt}, ${d.rtDates}`)).on('mouseleave', () => tip.hide());
+      s.append('text').attr('class', 'val').attr('x', x0 + x(d.rt) + 6).attr('y', 35).text('€' + d.rt);
+    }
+  });
+});
+
+// Destinations table
+dash.draw('destRows', (tbody) => {
+  const rows = rowsOf('destinations');
+  tbody.replaceChildren();
+  if (!rows) return;
+  rows.forEach((r) => {
+    const tr = document.createElement('tr');
+    ['destination', 'airline', 'basis'].forEach((k) => {
+      const td = document.createElement('td');
+      td.textContent = r[k];
+      tr.append(td);
+    });
+    const bk = document.createElement('td');
+    const url = String(r.book_url || '');
+    if (/^https:\/\//.test(url)) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = 'Book on ' + r.airline;
+      a.style.color = 'inherit';
+      bk.append(a);
+    } else {
+      bk.textContent = '—';
+    }
+    tr.append(bk);
+    tbody.append(tr);
+  });
+});
+
+// Network table
+dash.draw('networkRows', (tbody) => {
+  const rows = rowsOf('network');
+  tbody.replaceChildren();
+  if (!rows) return;
+  rows.forEach((r) => {
+    const tr = document.createElement('tr');
+    const a = document.createElement('td'); a.textContent = r.fact;
+    const b = document.createElement('td'); b.textContent = r.value;
+    tr.append(a, b);
+    tbody.append(tr);
+  });
+});
+
+
+window.__runAll();
+let __t;
+window.addEventListener('resize', () => { cancelAnimationFrame(__t); __t = requestAnimationFrame(() => window.__runAll()); });
+
+</script>
+</body>
+</html>
